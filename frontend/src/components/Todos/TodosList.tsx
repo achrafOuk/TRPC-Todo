@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react";
-import { Todo } from "../../../../backend/main";
+import { Todo } from "../../../../shared/types/Todo";
 import { client } from "@/utils/trpc_client";
 
 export default function TodoApp({userTodos}:{userTodos:Todo[]}) {
@@ -22,7 +22,6 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]}) {
   };
 
   const toggleTodo = async (id: number) => {
-    console.log('client input:',id)
     const todos = await client.toggleTodo.mutate(id);
     setTodos(todos);
     console.log(todos);
@@ -73,7 +72,7 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]}) {
           />
           <button
             type="submit"
-            className="h-12 px-6 bg-todo-gradient hover:opacity-90 shadow-soft transition-all duration-200 hover:shadow-elevated rounded-md text-white font-medium"
+            className="h-12 px-6 bg-white text-black cursor-pointer hover:opacity-90 shadow-soft transition-all duration-200 hover:shadow-elevated rounded-md  font-medium"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
