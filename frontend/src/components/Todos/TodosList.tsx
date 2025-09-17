@@ -1,31 +1,31 @@
 "use client"
 import { useState } from "react";
 import { Todo } from "../../../../backend/main";
+import { client } from "@/utils/trpc_client";
 
 export default function TodoApp({userTodos}:{userTodos:Todo[]}) {
   const [todos, setTodos] = useState<Todo[]>(userTodos);
-
   const [newTodo, setNewTodo] = useState<string>("");
+  const [error, setError] = useState({error:""})
 
   const completeCount = todos.filter((t) => t.complete).length;
   const progress = todos.length ? (completeCount / todos.length) * 100 : 0;
 
-  const addTodo = (e: React.FormEvent) => {
+  const addTodo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newTodo === "") return;
-    setTodos([
-      { id: Date.now(), title: newTodo, complete: false },
-      ...todos,
-    ]);
+    let item =  { title: newTodo, complete: false };
+    
+    const todos = await client.addTodoList.mutate(item);
+    setTodos(todos);
     setNewTodo("");
   };
 
-  const toggleTodo = (id: number) => {
-    setTodos(
-      todos.map((t) =>
-        t.id === id ? { ...t, complete: !t.complete } : t
-      )
-    );
+  const toggleTodo = async (id: number) => {
+    console.log('client input:',id)
+    const todos = await client.toggleTodo.mutate(id);
+    setTodos(todos);
+    console.log(todos);
   };
 
   return (
