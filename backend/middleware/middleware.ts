@@ -3,15 +3,7 @@ import {trpc_server} from '../utils/trpc'
 
 export async function createContext({req}:{req:any})
 {
-	let user: null | { id: number } = null;
-
-	const isAuthenticated = req.headers["x-authenticated"] === "true";
-	if (isAuthenticated)
-	{
-		user = {id:1};
-	}
-	else
-		throw new TRPCError({ code: "UNAUTHORIZED" });
+	let user:  null | { id: number } = req.headers["x-authenticated"] === "true" ? {id:1} : null;
 	return {req, user};
 }
 

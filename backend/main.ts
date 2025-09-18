@@ -1,22 +1,18 @@
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import Fastify from "fastify";
 // import { todo } from "node:test";
-import {TodosRoute} from './routes/TodosRoute'
+import {AppRoute} from './routes/AppRoute'
 import {createContext} from './middleware/middleware'
 // import superjson from "superjson";
 
 const server = Fastify({ logger: true });
 
-// const transformer = superjson;
-
-// this function is running before any endpoint
-
 server.register(fastifyTRPCPlugin, {
 	prefix: "/trpc",
-	trpcOptions: { router: TodosRoute, createContext},
+	trpcOptions: { router: AppRoute, createContext},
 });
 
-export type AppRouter = typeof TodosRoute;
+export type AppRouter = typeof AppRoute;
 
 server.register(require("@fastify/cors"), { origin: "*" });
 

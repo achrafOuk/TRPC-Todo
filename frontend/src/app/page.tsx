@@ -4,7 +4,7 @@ import TodoApp from "@/components/Todos/TodosList";
 import { client } from "@/utils/trpc_client";
 
 export default async function Home() {
-  const todos = await client.getTodoList.query();
+  const todos = await client.todos.getTodoList.query();
 
   return (
     <>
