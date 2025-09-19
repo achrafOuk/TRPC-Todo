@@ -1,14 +1,20 @@
-"use server";
+import { client } from "@/utils/trpc_client"
+import { redirect } from "next/navigation";
+// import { redirect } from "next/dist/server/api-utils";
 
-import TodoApp from "@/components/Todos/TodosList";
-import { client } from "@/utils/trpc_client";
-
-export default async function Home() {
-  const todos = await client.todos.getTodoList.query();
-
-  return (
-    <>
-    <TodoApp userTodos={todos.result} />
-    </>
-  );
+export default async function Home()
+{
+    try
+    {
+        await client.todos.getTodoList;
+        redirect("/todos");
+    }
+    catch(e)
+    {
+    }
+    return (
+        <>
+            Home Page
+        </>
+    )
 }

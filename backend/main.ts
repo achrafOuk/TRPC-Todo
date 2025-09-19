@@ -1,6 +1,5 @@
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import Fastify from "fastify";
-// import { todo } from "node:test";
 import {AppRoute} from './routes/AppRoute'
 import {createContext} from './middleware/middleware'
 // import superjson from "superjson";

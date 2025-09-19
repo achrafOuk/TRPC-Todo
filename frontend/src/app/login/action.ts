@@ -1,22 +1,29 @@
+"use server"
 import { client } from "@/utils/trpc_client";
 
-interface UsernameLoginForm extends FormData{
-    email:string,
-    password:string
-}
-
-export default async function LoginAction(formData: UsernameLoginForm)
+export default async function LoginAction(formData: FormData)
 {
-    let {email,password} = formData;
-    if (!formData || formData.email === "string" || formData.password !== "string")
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+    if (!formData || typeof email !== "string" || typeof password !== "string")
     {
-        throw new Error("Invalid user input");
+        return Error("Invalid user input");
     }
-    if (formData.password.trim() === "" || formData.email.trim() === "")
+    if (password.trim() === "" || password.trim() === "")
     {
-        throw new Error("Don't leave the email or password empty");
+        return Error("Don't leave the email or password empty");
     }
     // check if user is registred in DB
-    //let login = await client.Auth.Login({email,password});
-    return {};
+    let login;
+    try
+    {
+        login = await client.Auth.Login.mutate({email,password});
+        console.log(login.token)
+    }
+    catch(e:any)
+    {
+        console.log("error:",e);
+        return Error(e);
+    }
+    return login.token;
 }

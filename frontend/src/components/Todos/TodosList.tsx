@@ -1,7 +1,14 @@
 "use client"
 import { useState } from "react";
-import { Todo } from "../../../../shared/types/Todo";
+// import { Todo } from "./shared/types/Todo";
 import { client } from "@/utils/trpc_client";
+
+export type Todo = {
+	userId?: number;
+	id: number;
+	title: string;
+	complete: boolean;
+};
 
 export default function TodoApp({userTodos}:{userTodos:Todo[]}) {
   const [todos, setTodos] = useState<Todo[]>(userTodos);
@@ -16,13 +23,13 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]}) {
     if (newTodo === "") return;
     let item =  { title: newTodo, complete: false };
     
-    const todos = await client.addTodoList.mutate(item);
+    const todos = await client.todos.addTodoList.mutate(item);
     setTodos(todos);
     setNewTodo("");
   };
 
   const toggleTodo = async (id: number) => {
-    const todos = await client.toggleTodo.mutate(id);
+    const todos = await client.todos.toggleTodo.mutate(id);
     setTodos(todos);
     console.log(todos);
   };

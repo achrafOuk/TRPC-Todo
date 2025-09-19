@@ -1,44 +1,91 @@
+"use client"
+
+import { useState, useTransition } from "react"
+import LoginAction from "./action"
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
+function Error({error}:{error:string})
+{
+    return(
+        <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400" role="alert">
+            {error}
+        </div>
+    )
+}
 
 export default function LoginPage()
 {
+    const [error, setError] = useState<string|null>(null)
+
+    const [isPending, startTransition] = useTransition();
+    const router = useRouter();
+    const handleUserLogin = (formData: FormData) => {
+        startTransition(async () => {
+            const login:string| Error = await LoginAction(formData);
+            if ((typeof login === "string"))
+            {
+                localStorage.setItem("token",login);
+                router.push("/login");
+                return ;
+            }
+            else
+                setError(login.message)
+        });
+    };
+
     return(
-    <div className="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
-        <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-            <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-white">Sign in to your account</h2>
-        </div>
-
-        <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-            <form action="#" method="POST" className="space-y-6">
-            <div>
-                <label  className="block text-sm/6 font-medium text-gray-100">Email address</label>
-                <div className="mt-2">
-                <input id="email" type="email" name="email" required  className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6" />
-                </div>
-            </div>
-
-            <div>
-                <div className="flex items-center justify-between">
-                <label  className="block text-sm/6 font-medium text-gray-100">Password</label>
-                <div className="text-sm">
-                    <a href="#" className="font-semibold text-indigo-400 hover:text-indigo-300">Forgot password?</a>
-                </div>
-                </div>
-                <div className="mt-2">
-                <input id="password" type="password" name="password" required  className="block w-full rounded-md bg-white/5 px-3 py-1.5 text-base text-white outline-1 -outline-offset-1 outline-white/10 placeholder:text-gray-500 focus:outline-2 focus:-outline-offset-2 focus:outline-indigo-500 sm:text-sm/6" />
-                </div>
-            </div>
-
-            <div>
-                <button type="submit" className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">Sign in</button>
-            </div>
-            </form>
-
-            <p className="mt-10 text-center text-sm/6 text-gray-400">
-            Not a member?
-            <a href="#" className="font-semibold text-indigo-400 hover:text-indigo-300">Start a 14 day free trial</a>
-            </p>
-        </div>
+    <div className="min-h-screen flex items-center justify-center bg-gray-900 px-4">
+      <div className="max-w-md w-full p-8 rounded-2xl shadow-lg">
+        <h2 className="text-2xl font-bold mb-6 text-center text-white">Login to Your Account</h2>
+        <form action={handleUserLogin} className="space-y-5">
+          {error  ?? <p>Error</p>}
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-white">
+              Email address
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              className="mt-1 text-white block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              placeholder="you@example.com"
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-white">
+              Password
+            </label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              className="mt-1 text-white block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              placeholder="••••••••"
+            />
+          </div>
+          <button
+            type="submit"
+            className="flex w-full justify-center rounded-md bg-indigo-500 px-3 py-1.5 text-sm/6 font-semibold text-white hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            disabled={isPending}
+          >
+            {!isPending ? "Login" : "loading......"}
+          </button>
+        </form>
+        <p className="mt-6 text-sm text-center text-indigo-400 ">
+          Don’t have an account?{" "}
+          <Link href="/register" className="text-blue-600 hover:underline">
+            {" "}
+            Register{" "}
+          </Link>
+        </p>
+        <p className="mt-6 text-sm text-center text-gray-600">
+          <Link href="#" className="text-blue-600 hover:underline">
+            {" "}
+            Forget your password?{" "}
+          </Link>
+        </p>
+      </div>
     </div>
-
     )
 }

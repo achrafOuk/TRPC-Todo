@@ -1,8 +1,15 @@
 import { publicProcedure, route } from "../utils/trpc";
-import {Todo} from '../../shared/types/Todo'
+// import {Todo} from '../../shared/types/Todo'
+
+
+type Todo = {
+	userId?: number;
+	id: number;
+	title: string;
+	complete: boolean;
+};
 
 let todos:Todo[] = [];
-
 
 export const TodosRoute = route({
 	getTodoList: publicProcedure.query(async () => {

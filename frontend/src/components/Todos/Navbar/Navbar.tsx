@@ -9,11 +9,11 @@ export default function Navbar()
             
             <div className="flex items-center space-x-6">
                 <Link href="#" className="text-xl font-bold text-black">MyApp</Link>
-                <Link href="#" className="text-black ">Home</Link>
+                <Link href="/" className="text-black ">Home</Link>
             </div>
 
             <div className="flex items-center space-x-4">
-                <Link href="/Login"
+                <Link href="/login"
                 className="px-4 py-2 text-black rounded-lg transition">
                 Login
                 </Link>
