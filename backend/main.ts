@@ -18,7 +18,7 @@ server.register(require("@fastify/cors"), { origin: "*" });
 
 (async () => {
 	try {
-		await server.listen({ port: 8000 });
+		await server.listen({ port: 3001 });
 	} catch (err) {
 		server.log.error(err);
 		process.exit(1);

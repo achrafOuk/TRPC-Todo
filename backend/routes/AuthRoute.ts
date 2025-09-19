@@ -4,7 +4,7 @@ import { TRPCError } from "@trpc/server";
 
 export const AuthRoute = route({
     Login:publicProcedure
-    .input(z.object({ email: z.string().email(), password: z.string().min(4) }))
+    .input(z.object({ email: z.string(), password: z.string() }))
     .mutation(({input,ctx})=>{
         if (input.email === "achraf@trpc.com", input.password === "123")
         {
