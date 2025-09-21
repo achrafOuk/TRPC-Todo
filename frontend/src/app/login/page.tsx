@@ -1,47 +1,51 @@
-"use client"
+"use client";
 
-import { useState, useTransition } from "react"
-import LoginAction from "./action"
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import LoginAction from "./action";
 
-function Error({error}:{error:string})
-{
-    return(
-        <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400" role="alert">
-            {error}
-        </div>
-    )
+function ErrorAlert({ error }: { error: string }) {
+  return (
+    <div
+      className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-500"
+      role="alert"
+    >
+      {error}
+    </div>
+  );
 }
 
-export default function LoginPage()
-{
-    const [error, setError] = useState<string|null>(null)
+export default function LoginPage() {
+  const [error, setError] = useState<string | null>(null);
 
-    const [isPending, startTransition] = useTransition();
-    const router = useRouter();
-    const handleUserLogin = (formData: FormData) => {
-        startTransition(async () => {
-            const login:string| Error = await LoginAction(formData);
-            if ((typeof login === "string"))
-            {
-                localStorage.setItem("token",login);
-                router.push("/login");
-                return ;
-            }
-            else
-                setError(login.message)
-        });
-    };
+  const [isPending, startTransition] = useTransition();
+  const router = useRouter();
+  const handleUserLogin = (formData: FormData) => {
+    startTransition(async () => {
+      const login: string | Error = await LoginAction(formData);
+      if (login) {
+        router.push("/todos");
+        return;
+      }
+      setError(login);
+      console.log("error:", error);
+    });
+  };
 
-    return(
+  return (
     <div className="min-h-screen flex items-center justify-center bg-gray-900 px-4">
       <div className="max-w-md w-full p-8 rounded-2xl shadow-lg">
-        <h2 className="text-2xl font-bold mb-6 text-center text-white">Login to Your Account</h2>
+        <h2 className="text-2xl font-bold mb-6 text-center text-white">
+          Login to Your Account
+        </h2>
         <form action={handleUserLogin} className="space-y-5">
-          {error  ?? <p>Error</p>}
+          {error ? <ErrorAlert error={error} /> : <></>}
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-white">
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-white"
+            >
               Email address
             </label>
             <input
@@ -53,7 +57,10 @@ export default function LoginPage()
             />
           </div>
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-white">
+            <label
+              htmlFor="password"
+              className="block text-sm font-medium text-white"
+            >
               Password
             </label>
             <input
@@ -87,5 +94,6 @@ export default function LoginPage()
         </p>
       </div>
     </div>
-    )
+  );
 }
+

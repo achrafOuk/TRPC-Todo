@@ -1,11 +1,21 @@
-import {  TRPCError } from "@trpc/server";
-import {trpc_server} from '../utils/trpc'
+//
+import type { FastifyReply, FastifyRequest } from "fastify";
 
-export async function createContext({req}:{req:any})
-{
-	let user:  null | { id: number } = req.headers["x-authenticated"] === "true" ? {id:1} : null;
-	return {req, user};
+// this function run before any request
+export async function createContext({
+	res,
+	req,
+}: {
+	res: FastifyReply;
+	req: FastifyRequest;
+}) {
+	console.log("req cookies:", req.cookies);
+	const user: null | { id: number } = req.cookies?.token ? { id: 1 } : null;
+	console.log("user context:", user);
+	return { res, req, user };
 }
+
+export type Context = Awaited<ReturnType<typeof createContext>>;
 
 // Middleware to protect routes
 

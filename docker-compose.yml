@@ -10,6 +10,8 @@ services:
     volumes:
       - ./frontend/:/app
     command: npm run dev
+    environment:
+      - NODE_ENV=development
   backend:
     build:
       context: ./backend
@@ -21,3 +23,5 @@ services:
     volumes:
       - ./backend/:/app
     command: npm run dev
+  environment:
+      - NODE_ENV=development
