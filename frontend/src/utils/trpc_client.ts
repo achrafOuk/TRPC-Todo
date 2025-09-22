@@ -3,8 +3,8 @@ import { cookies } from "next/headers.js";
 import type { AppRouter } from "../../../backend/main.ts";
 
 export async function getServerTrpcClient() {
-  const cookieStore = await cookies();
-  const cookieHeader = cookieStore.toString(); // serialize cookies
+  // const cookieStore = await cookies();
+  // const cookieHeader = cookieStore.toString(); // serialize cookies
 
   return createTRPCProxyClient<AppRouter>({
     links: [
@@ -15,7 +15,7 @@ export async function getServerTrpcClient() {
             ...init,
             headers: {
               ...init?.headers,
-              cookie: cookieHeader, // 🔑 forward cookies
+              // cookie: cookieHeader, // 🔑 forward cookies
             },
           }),
       }),

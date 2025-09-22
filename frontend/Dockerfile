@@ -11,9 +11,10 @@ COPY package*.json .
 COPY . .
 
 # Install packages
-RUN npm i
+RUN npm install  &&  npm i --save-dev @types/node 
 
-# Expose Next.js default port
-EXPOSE 3000
-# Run the backend node application
+
+# Run Next.js as node application
+EXPOSE 3001
+
 CMD ["npm", "run","dev"]
