@@ -1,3 +1,7 @@
+networks:
+  trpc:
+    driver: bridge
+
 services:
   frontend:
     build:
@@ -6,8 +10,6 @@ services:
     container_name: trpc-frontend
     expose:
       - 3000
-    # ports:
-    #   - "3000:3000"
     restart: always
     volumes:
       - ./frontend:/app
@@ -25,12 +27,9 @@ services:
     restart: always
     expose:
       - 3001
-    # ports:
-    #   - "3001:3001"
     volumes:
       - ./backend:/app
       - /app/node_modules
-    # command: npm run dev
     environment:
       - NODE_ENV=development
     networks:
@@ -41,28 +40,9 @@ services:
     build:
       context: ./nginx
     ports:
-      - "3000:3000"
-      - "3001:3001"
+      - "8000:443"
+    volumes:
+      - ./nginx/conf/nginx.conf:/etc/nginx/sites-available/default
     restart: always
     networks:
       - trpc
-
-networks:
-  trpc:
-    driver: bridge
-
-volumes:
-  backend_data:
-    name: backend_data
-    driver: local
-    driver_opts:
-      device: /goinfre/aoukouho/hello-world-trpc/backend
-      o: bind
-      type: none
-  frontend_data:
-    name: frontend_data
-    driver: local
-    driver_opts:
-      device: /goinfre/aoukouho/hello-world-trpc/frontend
-      o: bind
-      type: none

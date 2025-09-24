@@ -14,6 +14,6 @@ COPY . .
 RUN npm install
 
 # Expose Next.js default port
-EXPOSE 3000
+EXPOSE 3001
 # Run the backend node application
 CMD ["npm", "run","dev"]

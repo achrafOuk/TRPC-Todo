@@ -15,6 +15,6 @@ RUN npm install  &&  npm i --save-dev @types/node
 
 
 # Run Next.js as node application
-EXPOSE 3001
+EXPOSE 3000
 
 CMD ["npm", "run","dev"]

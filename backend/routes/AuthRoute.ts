@@ -14,11 +14,11 @@ export const AuthRoute = route({
 					path: "/",
 					maxAge: 60 * 60,
 					// sameSite: "strict",
-					sameSite: "lax", // easier in dev
+					sameSite: "none", // easier in dev
 					secure: false,
 					domain: "localhost", // ✅ force frontend domain
 				});
-				return { success: true };
+				return {token: token};
 			}
 			throw new TRPCError({ code: "UNAUTHORIZED" });
 		}),

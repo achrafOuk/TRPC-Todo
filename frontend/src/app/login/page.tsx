@@ -52,6 +52,7 @@ export default function LoginPage() {
               type="email"
               id="email"
               name="email"
+              defaultValue="achraf@trpc.com"
               className="mt-1 text-white block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               placeholder="you@example.com"
             />
@@ -66,6 +67,7 @@ export default function LoginPage() {
             <input
               type="password"
               id="password"
+              defaultValue="123"
               name="password"
               className="mt-1 text-white block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               placeholder="••••••••"
