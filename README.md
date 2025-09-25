@@ -43,7 +43,7 @@ A tRPC middleware checks for a valid token and attaches the user to the context 
 To run this project you need to have node v18+,fellow those steps to run the website:
 1. Clone the repository:
 ```bash
-   git clone https://github.com/achrafOuk/hello-world-trpc/
+   git clone https://github.com/achrafOuk/TRPC-Todo
 ```
 2. Install frontend dependencies and run it:
 ``` bash
