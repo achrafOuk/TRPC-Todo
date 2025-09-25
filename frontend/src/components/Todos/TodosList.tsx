@@ -1,4 +1,5 @@
 "use client"
+// import { createServerTRPCClient } from "@/utils/trpc_client";
 import { useState } from "react";
 // import { Todo } from "./shared/types/Todo";
 import { client } from "@/utils/trpc_client";
@@ -10,7 +11,8 @@ export type Todo = {
 	complete: boolean;
 };
 
-export default function TodoApp({userTodos}:{userTodos:Todo[]}) {
+export default function TodoApp({userTodos}:{userTodos:Todo[]}) 
+{
   const [todos, setTodos] = useState<Todo[]>(userTodos);
   const [newTodo, setNewTodo] = useState<string>("");
   const [error, setError] = useState({error:""})

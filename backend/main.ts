@@ -9,12 +9,13 @@ const server = Fastify({ logger: true });
 export type AppRouter = typeof AppRoute;
 
 server.register(require("@fastify/cors"), {
-	origin: ["http://localhost:3000"],
-	credentials: true,
+  origin: ["http://localhost:3000"], // Your Next.js frontend URL
+  credentials: true, // Essential for cookies
+  methods: ['GET', 'POST', 'PUT', 'DELETE']
 });
 
 server.register(fastifyCookie, {
-	secret: "change me",
+	// secret: "change me",
 });
 
 server.register(fastifyTRPCPlugin, {
@@ -25,7 +26,7 @@ server.register(fastifyTRPCPlugin, {
 
 (async () => {
 	try {
-		await server.listen({host:"0.0.0.0", port: 3001 });
+		await server.listen({ port: 3001 });
 	} catch (err) {
 		server.log.error(err);
 		process.exit(1);

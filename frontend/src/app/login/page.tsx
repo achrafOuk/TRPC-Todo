@@ -7,10 +7,7 @@ import LoginAction from "./action";
 
 function ErrorAlert({ error }: { error: string }) {
   return (
-    <div
-      className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-500"
-      role="alert"
-    >
+    <div className="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-500" role="alert" >
       {error}
     </div>
   );
@@ -24,11 +21,11 @@ export default function LoginPage() {
   const handleUserLogin = (formData: FormData) => {
     startTransition(async () => {
       const login: string | Error = await LoginAction(formData);
-      if (login) {
+      if (login === "true") {
         router.push("/todos");
         return;
       }
-      setError(login);
+      setError("login failed");
       console.log("error:", error);
     });
   };
