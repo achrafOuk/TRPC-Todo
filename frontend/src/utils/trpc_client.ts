@@ -16,7 +16,6 @@ export async function getServerTRPCClient(token?: string) {
               credentials: 'include',
               headers: {
                 ...options?.headers,
-                authorization: token ? `Bearer ${token}` : "",
                 cookie: await cookies().toString(), // Forward all cookies
               },
             });
