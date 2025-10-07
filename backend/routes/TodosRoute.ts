@@ -1,3 +1,5 @@
+import { observable } from "@trpc/server/observable";
+import z from "zod";
 import { protectRoute, publicProcedure, route } from "../utils/trpc";
 
 type Todo = {
@@ -11,10 +13,11 @@ const todos: Todo[] = [];
 
 export const TodosRoute = route({
 	getTodoList: protectRoute.query(async ({ ctx }) => {
-		// console.log(ctx.user);
+		// simulate fetching data from DB
 		return { result: todos };
 	}),
 	addTodoList: protectRoute
+		// parse user input
 		.input((input) => {
 			if (
 				input !== undefined &&
@@ -28,9 +31,7 @@ export const TodosRoute = route({
 		})
 		.mutation((ops) => {
 			const { input } = ops;
-			//console.log(input);
 			todos.push({ ...(input as Todo), userId: 1, id: todos.length + 1 });
-			console.log("user input:", todos);
 			return todos;
 		}),
 	toggleTodo: protectRoute
@@ -49,4 +50,13 @@ export const TodosRoute = route({
 			}
 			return todos;
 		}),
+	TodoSubsrciber: protectRoute.input().subscription(({ input, ctx }) => {
+		return observable<string>((emit) => {
+			// Simulate emitting updates (replace with EventEmitter or DB pub/sub)
+			const interval = setInterval(() => {
+				emit.next("hello world");
+			}, 2000);
+			return () => clearInterval(interval);
+		});
+	}),
 });

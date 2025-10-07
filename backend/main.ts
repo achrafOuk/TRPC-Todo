@@ -9,20 +9,24 @@ const server = Fastify({ logger: true });
 export type AppRouter = typeof AppRoute;
 
 server.register(require("@fastify/cors"), {
-  origin: ["http://localhost:3000"], // Your Next.js frontend URL
-  credentials: true, // Essential for cookies
-  methods: ['GET', 'POST', 'PUT', 'DELETE']
+	origin: ["http://localhost:3000"], // Your Next.js frontend URL
+	credentials: true, // Essential for cookies
+	methods: ["GET", "POST", "PUT", "DELETE"],
 });
 
 server.register(fastifyCookie, {
 	// secret: "change me",
 });
 
+// Register WebSocket plugin before tRPC
+server.register(import("@fastify/websocket"));
+
+// const wss = new ws.Server({});
+
 server.register(fastifyTRPCPlugin, {
 	prefix: "/trpc",
-	trpcOptions: { router: AppRoute, createContext },
+	trpcOptions: { router: AppRoute, createContext, useWSS: true },
 });
-
 
 (async () => {
 	try {
