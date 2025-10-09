@@ -4,7 +4,7 @@ import Fastify, { fastify } from "fastify";
 import { createContext } from "./middleware/middleware";
 import { AppRoute } from "./routes/AppRoute";
 
-const server = Fastify({ logger: true });
+const server = Fastify({ logger: false });
 
 export type AppRouter = typeof AppRoute;
 
@@ -25,7 +25,13 @@ server.register(import("@fastify/websocket"));
 
 server.register(fastifyTRPCPlugin, {
 	prefix: "/trpc",
-	trpcOptions: { router: AppRoute, createContext, useWSS: true },
+	useWSS: true,
+	keepAlive: {
+		enabled: true,
+		pingMs: 5000,
+		pongWaitMs: 15000,
+	},
+	trpcOptions: { router: AppRoute, createContext },
 });
 
 (async () => {

@@ -1,40 +1,70 @@
-"use client"
-// import { createServerTRPCClient } from "@/utils/trpc_client";
-import { useState } from "react";
-// import { Todo } from "./shared/types/Todo";
-import { client } from "@/utils/trpc_client";
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { client, getServerTRPCClient } from "@/utils/trpc_client";
 
 export type Todo = {
-	userId?: number;
-	id: number;
-	title: string;
-	complete: boolean;
+  userId?: number;
+  id: number;
+  title: string;
+  complete: boolean;
 };
 
-export default function TodoApp({userTodos}:{userTodos:Todo[]}) 
-{
+type TRPCClient = Awaited<ReturnType<typeof getServerTRPCClient>>;
+
+export default function TodoApp({ userTodos }: { userTodos: Todo[] }) {
   const [todos, setTodos] = useState<Todo[]>(userTodos);
   const [newTodo, setNewTodo] = useState<string>("");
-  const [error, setError] = useState({error:""})
+  const clientRef = useRef<TRPCClient | null>(null);
+  const [isClientReady, setIsClientReady] = useState(false);
+
+  // Initialize client once on mount
+  useEffect(() => {
+    getServerTRPCClient().then((client) => {
+      clientRef.current = client;
+      setIsClientReady(true);
+    });
+  }, []);
 
   const completeCount = todos.filter((t) => t.complete).length;
   const progress = todos.length ? (completeCount / todos.length) * 100 : 0;
 
   const addTodo = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newTodo === "") return;
-    let item =  { title: newTodo, complete: false };
-    
-    const todos = await client.todos.addTodoList.mutate(item);
-    setTodos(todos);
+    if (!clientRef.current || newTodo === "") return;
+
+    const item = { title: newTodo, complete: false };
+    const updatedTodos = await clientRef.current.todos.addTodoList.mutate(item);
+    setTodos(updatedTodos);
     setNewTodo("");
   };
 
   const toggleTodo = async (id: number) => {
-    const todos = await client.todos.toggleTodo.mutate(id);
-    setTodos(todos);
-    console.log(todos);
+    if (!clientRef.current) return;
+    const updatedTodos = await clientRef.current.todos.toggleTodo.mutate(id);
+    setTodos(updatedTodos);
   };
+
+  // Subscribe to real-time updates once client is ready
+  useEffect(() => {
+    if (!clientRef.current) return;
+
+    const subscription = clientRef.current.todos.onTodoChange.subscribe(
+      undefined,
+      {
+        onData(data: any) {
+          console.log("receive new todo", data);
+          setTodos(data);
+        },
+        onError(err: any) {
+          console.error("Subscription error:", err);
+        },
+      },
+    );
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   return (
     <div className="mx-auto max-w-2xl text-white">
@@ -81,7 +111,8 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]})
           />
           <button
             type="submit"
-            className="h-12 px-6 bg-white text-black cursor-pointer hover:opacity-90 shadow-soft transition-all duration-200 hover:shadow-elevated rounded-md  font-medium"
+            disabled={!isClientReady}
+            className="h-12 px-6 bg-white text-black cursor-pointer hover:opacity-90 shadow-soft transition-all duration-200 hover:shadow-elevated rounded-md font-medium disabled:opacity-50"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -115,13 +146,12 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]})
               type="checkbox"
               checked={todo.complete}
               onChange={() => toggleTodo(todo.id)}
-              className="peer h-5 w-5 rounded-sm border border-primary focus:ring-2 focus:ring-offset-2 transition-all"
+              disabled={!isClientReady}
+              className="peer h-5 w-5 rounded-sm border border-primary focus:ring-2 focus:ring-offset-2 transition-all disabled:opacity-50"
             />
             <label
               className={`flex-1 cursor-pointer text-sm font-medium transition-all duration-200 ${
-                todo.complete
-                  ? "text-muted-foreground line-through"
-                  : ""
+                todo.complete ? "text-muted-foreground line-through" : ""
               }`}
             >
               {todo.title}
@@ -146,4 +176,3 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]})
     </div>
   );
 }
-
