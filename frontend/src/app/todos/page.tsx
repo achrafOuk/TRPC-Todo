@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { Suspense } from "react";
+import TodosSubscriber from "@/components/Todos/TodoLists";
 import TodoApp from "@/components/Todos/TodosList";
 import { client } from "@/utils/trpc_client";
 
@@ -18,7 +19,7 @@ export default async function Home() {
 
   return (
     <Suspense fallback={<>Loading....</>}>
-      <TodoApp userTodos={todos.result} />
+      <TodosSubscriber userTodos={todos.result} />
     </Suspense>
   );
 }

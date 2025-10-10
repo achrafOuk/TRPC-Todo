@@ -37,7 +37,7 @@ export const TodosRoute = route({
 			const { input } = ops;
 			const newTodo = { ...(input as Todo), userId: 1, id: todos.length + 1 };
 			todos = [newTodo, ...todos];
-			ee.emit("newTodo", todos);
+			ee.emit("newTodo", newTodo);
 			return todos;
 		}),
 	toggleTodo: protectRoute
@@ -63,6 +63,7 @@ export const TodosRoute = route({
 			};
 			//  // Listen for new todo
 			ee.on("newTodo", onNewToto);
+			console.log("update");
 			// Cleanup on unsubscribe
 			return () => {
 				ee.off("newTodo", onNewToto);
