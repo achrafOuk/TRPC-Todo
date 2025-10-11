@@ -15,6 +15,7 @@
 		"@fastify/websocket": "^11.2.0",
 		"@trpc/server": "^11.5.1",
 		"@tsconfig/node20": "^20.1.6",
+		"@types/ws": "^8.18.1",
 		"fastify": "^5.6.0",
 		"zod": "^4.1.9"
 	},

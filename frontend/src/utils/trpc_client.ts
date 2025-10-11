@@ -19,7 +19,7 @@ export async function getServerTRPForServer() {
             credentials: "include",
             headers: {
               ...options?.headers,
-              cookie: await cookies().toString(), // Forward all cookies
+              cookie: (await cookies()).toString(), // Forward all cookies
             },
           });
         },
@@ -37,7 +37,6 @@ export async function getTRPCForClient() {
     links: [
       splitLink({
         condition(op) {
-          console.log("op:", op.type);
           return op.type === "subscription";
         },
         true: wsLink({

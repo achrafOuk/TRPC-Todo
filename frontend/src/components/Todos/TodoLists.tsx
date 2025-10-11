@@ -16,8 +16,10 @@ export default function TodosSubscriber({ userTodos }: { userTodos: Todo[] }) {
 
   useEffect(() => {
     const subscription = clientTRPC.todos.onTodoChange.subscribe(undefined, {
-      onData(change: any) {
-        console.log("daata:", change);
+      onData(newtodo: any) {
+        console.log("daata:", newtodo);
+
+        setTodos((prev) => [newtodo, ...prev]);
       },
       onError(err: any) {
         console.log("error:", err);
