@@ -16,10 +16,16 @@ export default function TodosSubscriber({ userTodos }: { userTodos: Todo[] }) {
 
   useEffect(() => {
     const subscription = clientTRPC.todos.onTodoChange.subscribe(undefined, {
-      onData(newtodo: any) {
-        console.log("daata:", newtodo);
+      onData(data: any) {
+        console.log("daata:", data);
 
-        setTodos((prev) => [newtodo, ...prev]);
+        if (data.type === "newTodo") {
+          setTodos((prev) => [data.data, ...prev]);
+        }
+        if (data.type === "toggleTodo") {
+          // console.log(data.data);
+          setTodos(data.data);
+        }
       },
       onError(err: any) {
         console.log("error:", err);

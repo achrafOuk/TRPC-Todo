@@ -9,6 +9,10 @@ type Todo = {
 	title: string;
 	complete: boolean;
 };
+type Events = {
+	type: "newTodo" | "toggleTodo";
+	data: Todo | Todo[];
+};
 
 let todos: Todo[] = [];
 
@@ -53,20 +57,28 @@ export const TodosRoute = route({
 			if (item !== undefined) {
 				const itemId: number | undefined = todos.indexOf(item);
 				todos[itemId].complete = !todos[itemId].complete;
+				// trigger the event
+				ee.emit("toggleTodo", todos);
 			}
 			return todos;
 		}),
 	onTodoChange: protectRoute.subscription(() => {
-		return observable<Todo>((emit) => {
-			const onNewToto = (data: any) => {
+		return observable<Events>((emit) => {
+			const onNewToto = (todo: Todo) => {
+				const data: Events = { type: "newTodo", data: todo };
 				emit.next(data);
 			};
-			//  // Listen for new todo
+			//  // Listen for this event
 			ee.on("newTodo", onNewToto);
-			console.log("update");
+			const toggleTodo = (todo: Todo) => {
+				const data: Events = { type: "toggleTodo", data: todos };
+				emit.next(data);
+			};
+			ee.on("toggleTodo", toggleTodo);
 			// Cleanup on unsubscribe
 			return () => {
 				ee.off("newTodo", onNewToto);
+				ee.off("toggleTodo", toggleTodo);
 			};
 		});
 	}),
