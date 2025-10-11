@@ -1,21 +1,20 @@
-"use client"
+"use client";
 // import { createServerTRPCClient } from "@/utils/trpc_client";
 import { useState } from "react";
 // import { Todo } from "./shared/types/Todo";
 import { client } from "@/utils/trpc_client";
 
 export type Todo = {
-	userId?: number;
-	id: number;
-	title: string;
-	complete: boolean;
+  userId?: number;
+  id: number;
+  title: string;
+  complete: boolean;
 };
 
-export default function TodoApp({userTodos}:{userTodos:Todo[]}) 
-{
+export default function TodoApp({ userTodos }: { userTodos: Todo[] }) {
   const [todos, setTodos] = useState<Todo[]>(userTodos);
   const [newTodo, setNewTodo] = useState<string>("");
-  const [error, setError] = useState({error:""})
+  const [error, setError] = useState({ error: "" });
 
   const completeCount = todos.filter((t) => t.complete).length;
   const progress = todos.length ? (completeCount / todos.length) * 100 : 0;
@@ -23,8 +22,8 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]})
   const addTodo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (newTodo === "") return;
-    let item =  { title: newTodo, complete: false };
-    
+    const item = { title: newTodo, complete: false };
+
     const todos = await client.todos.addTodoList.mutate(item);
     setTodos(todos);
     setNewTodo("");
@@ -119,9 +118,7 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]})
             />
             <label
               className={`flex-1 cursor-pointer text-sm font-medium transition-all duration-200 ${
-                todo.complete
-                  ? "text-muted-foreground line-through"
-                  : ""
+                todo.complete ? "text-muted-foreground line-through" : ""
               }`}
             >
               {todo.title}
@@ -146,4 +143,3 @@ export default function TodoApp({userTodos}:{userTodos:Todo[]})
     </div>
   );
 }
-

@@ -1,3 +1,6 @@
+import { observable } from "@trpc/server/observable";
+import { EventEmitter } from "stream";
+import z from "zod";
 import { protectRoute, publicProcedure, route } from "../utils/trpc";
 
 type Todo = {
@@ -7,14 +10,18 @@ type Todo = {
 	complete: boolean;
 };
 
-const todos: Todo[] = [];
+let todos: Todo[] = [];
+
+const ee = new EventEmitter();
 
 export const TodosRoute = route({
 	getTodoList: protectRoute.query(async ({ ctx }) => {
-		// console.log(ctx.user);
+		// simulate fetching data from DB
 		return { result: todos };
 	}),
+
 	addTodoList: protectRoute
+		// parse user input
 		.input((input) => {
 			if (
 				input !== undefined &&
@@ -28,9 +35,9 @@ export const TodosRoute = route({
 		})
 		.mutation((ops) => {
 			const { input } = ops;
-			//console.log(input);
-			todos.push({ ...(input as Todo), userId: 1, id: todos.length + 1 });
-			console.log("user input:", todos);
+			const newTodo = { ...(input as Todo), userId: 1, id: todos.length + 1 };
+			todos = [newTodo, ...todos];
+			ee.emit("newTodo", newTodo);
 			return todos;
 		}),
 	toggleTodo: protectRoute
@@ -49,4 +56,18 @@ export const TodosRoute = route({
 			}
 			return todos;
 		}),
+	onTodoChange: protectRoute.subscription(() => {
+		return observable<Todo>((emit) => {
+			const onNewToto = (data: any) => {
+				emit.next(data);
+			};
+			//  // Listen for new todo
+			ee.on("newTodo", onNewToto);
+			console.log("update");
+			// Cleanup on unsubscribe
+			return () => {
+				ee.off("newTodo", onNewToto);
+			};
+		});
+	}),
 });

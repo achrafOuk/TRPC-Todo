@@ -7,9 +7,8 @@ export const trpc_server = initTRPC.context<Context>().create();
 
 export const publicProcedure = trpc_server.procedure;
 const isAuthed = trpc_server.middleware(({ ctx, next }) => {
-	console.log("context:", ctx.user);
 	if (!ctx.user) throw new TRPCError({ code: "UNAUTHORIZED" });
-	return next({ ctx: { user: ctx.user } });
+	return next({ ctx: { ...ctx, user: ctx.user } });
 });
 
 export const route = trpc_server.router;
